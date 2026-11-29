@@ -1,7 +1,11 @@
-package com.programacion.avanzada.sistemacontrolqrasistencia;
+package com.programacion.avanzada.appasistenciaqr.model;
 
+/**
+ * Clase abstracta base. Encapsula los datos comunes de todo usuario.
+ * Aplica: Encapsulamiento, Herencia (base), Polimorfismo (mostrarDatos).
+ */
 public abstract class Usuario {
-    // Encapsulamiento: atributos privados
+
     private String nombre;
     private String codigo;
     private String correo;
@@ -12,10 +16,13 @@ public abstract class Usuario {
         this.correo = correo;
     }
 
-    // Método abstracto que será implementado por las subclases (Polimorfismo)
+    /** Método abstracto: cada subclase define cómo se presenta. */
     public abstract void mostrarDatos();
 
-    // Getters y Setters (Encapsulamiento)
+    /** Devuelve el rol del usuario: "ESTUDIANTE", "DOCENTE", "ADMINISTRATIVO". */
+    public abstract String getRol();
+
+    // Getters / Setters (encapsulamiento)
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
 

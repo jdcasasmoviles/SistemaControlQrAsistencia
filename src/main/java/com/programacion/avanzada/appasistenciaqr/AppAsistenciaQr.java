@@ -3,6 +3,7 @@
  */
 
 package com.programacion.avanzada.appasistenciaqr;
+import com.programacion.avanzada.appasistenciaqr.controller.ControladorLogin;
 import com.programacion.avanzada.appasistenciaqr.controller.ControladorPrincipal;
 import com.programacion.avanzada.appasistenciaqr.model.*;
 import com.programacion.avanzada.appasistenciaqr.view.VentanaPrincipal;
@@ -51,18 +52,14 @@ public class AppAsistenciaQr {
             VentanaPrincipal v = new VentanaPrincipal();
             v.setVisible(true);
         });
-            */
-            
-            
+         */
         try {
-            // Nimbus: más moderno que Metal, respeta el SO
             for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
                     UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
             }
-            // Ajustes globales finos
             UIManager.put("control", java.awt.Color.WHITE);
             UIManager.put("nimbusBase", new java.awt.Color(0x1E3A8A));
             UIManager.put("nimbusFocus", new java.awt.Color(0x3B82F6));
@@ -70,7 +67,10 @@ public class AppAsistenciaQr {
         } catch (Exception ignored) {
         }
 
-        new ControladorPrincipal().iniciar();
-        
+        SwingUtilities.invokeLater(() -> {
+            ServicioAutenticacion servicio = new ServicioAutenticacionMemoria();
+            new ControladorLogin(servicio).iniciar();
+        });
+
     }
 }

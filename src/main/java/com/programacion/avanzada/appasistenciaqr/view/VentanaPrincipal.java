@@ -1,6 +1,7 @@
 package com.programacion.avanzada.appasistenciaqr.view;
 
 import com.formdev.flatlaf.FlatLightLaf;
+import com.programacion.avanzada.appasistenciaqr.model.Sesion;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -9,6 +10,7 @@ import java.util.List;
 
 /** Ventana contenedora: navegación y composición visual; sin reglas de negocio. */
 public class VentanaPrincipal extends JFrame {
+    
     private final PanelRegistroUsuario panelRegistro;
     private final PanelListaUsuarios panelLista;
     private final PanelValidacionQR panelValidacion;
@@ -185,6 +187,7 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
+    
     public PanelRegistroUsuario getPanelRegistro() { return panelRegistro; }
     public PanelListaUsuarios getPanelLista() { return panelLista; }
     public PanelValidacionQR getPanelValidacion() { return panelValidacion; }

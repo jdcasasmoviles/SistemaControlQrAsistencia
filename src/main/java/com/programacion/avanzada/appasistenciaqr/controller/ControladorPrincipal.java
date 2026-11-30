@@ -16,9 +16,11 @@ import java.util.List;
  */
 public class ControladorPrincipal {
 
-    private final GestorAcceso gestor;
-    private final VentanaPrincipal ventana;
-
+    private final GestorAcceso gestor;   
+    private final Sesion sesion;
+    private VentanaPrincipal ventana;
+    
+    /*
     public ControladorPrincipal() {
         // 1) Composición del MODELO (DIP: dependemos de interfaces)
         RepositorioUsuario repositorio = new RepositorioUsuarioMemoria();
@@ -34,10 +36,39 @@ public class ControladorPrincipal {
         refrescarTablaUsuarios();
         refrescarTablaAsistencia();
     }
+    */
+    
+    
+
+    // Constructor que usa ControladorLogin
+    public ControladorPrincipal(Sesion sesion) {
+        this.sesion = sesion;
+        
+         // 1) Composición del MODELO (DIP: dependemos de interfaces)
+        RepositorioUsuario repositorio = new RepositorioUsuarioMemoria();
+        this.gestor = new GestorAcceso(repositorio, new GeneradorQRSimulado());
+
+        // 2) Crear la VISTA
+        this.ventana = new VentanaPrincipal();
+
+        // 3) Wiring: conectar callbacks
+        conectarEventos();
+
+        // 4) Estado inicial
+        refrescarTablaUsuarios();
+        refrescarTablaAsistencia();
+    }
 
     public void iniciar() {
-        SwingUtilities.invokeLater(() -> ventana.setVisible(true));
+        ventana = new VentanaPrincipal();
+       
+        ventana.setVisible(true);
     }
+
+    public Sesion getSesion() {
+        return sesion;
+    }
+    
 
     // ============================================================
     // WIRING

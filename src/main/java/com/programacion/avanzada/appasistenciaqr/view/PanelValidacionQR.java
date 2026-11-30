@@ -4,92 +4,84 @@ import javax.swing.*;
 import java.awt.*;
 
 public class PanelValidacionQR extends JPanel {
-
     private final JTextField txtQR = UITheme.textField();
-    private final JButton btnValidar = UITheme.primaryButton("🔍  Validar Acceso");
-    private final JLabel lblResultado = new JLabel(" ");
-    private final JLabel lblIcono = new JLabel("🔒", SwingConstants.CENTER);
+    private final JButton btnValidar = UITheme.primaryButton("Validar acceso  →");
+    private final JLabel lblResultado = new JLabel("Esperando un código QR", SwingConstants.CENTER);
+    private final JLabel lblIcono = new JLabel("QR", SwingConstants.CENTER);
 
     public PanelValidacionQR() {
-        setLayout(new GridBagLayout());
+        setLayout(new BorderLayout(12, 16));
         setBackground(UITheme.BG_APP);
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        setBorder(BorderFactory.createEmptyBorder(10, 4, 4, 4));
+        add(UITheme.pageHeading("Validación de acceso",
+                "Ingresa el código QR del usuario para comprobar su autorización."), BorderLayout.NORTH);
 
+        JPanel outer = new JPanel(new GridBagLayout());
+        outer.setOpaque(false);
         JPanel card = UITheme.card(new GridBagLayout());
-        card.setPreferredSize(new Dimension(640, 380));
+        card.setPreferredSize(new Dimension(700, 430));
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0; c.gridy = 0; c.gridwidth = 2;
+        c.insets = new Insets(12, 12, 12, 12);
+        c.fill = GridBagConstraints.HORIZONTAL;
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridx = 0;
+        lblIcono.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 36));
+        lblIcono.setForeground(UITheme.PRIMARY_LIGHT);
+        lblIcono.setOpaque(true);
+        lblIcono.setBackground(new Color(235, 243, 253));
+        lblIcono.setPreferredSize(new Dimension(84, 84));
+        card.add(lblIcono, c);
 
-        // Icono grande
-        lblIcono.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 64));
-        gbc.gridy = 0; gbc.gridwidth = 2;
-        card.add(lblIcono, gbc);
+        c.gridy++;
+        JLabel title = new JLabel("Verificar identidad", SwingConstants.CENTER);
+        title.setFont(UITheme.FONT_TITLE);
+        title.setForeground(UITheme.TEXT_PRIMARY);
+        card.add(title, c);
 
-        JLabel titulo = new JLabel("Validar código QR", SwingConstants.CENTER);
-        titulo.setFont(UITheme.FONT_TITLE);
-        titulo.setForeground(UITheme.TEXT_PRIMARY);
-        gbc.gridy = 1;
-        card.add(titulo, gbc);
+        c.gridy++;
+        JLabel hint = new JLabel("Escanea o pega el código generado durante el registro.", SwingConstants.CENTER);
+        hint.setFont(UITheme.FONT_BODY);
+        hint.setForeground(UITheme.TEXT_MUTED);
+        card.add(hint, c);
 
-        JLabel subt = new JLabel(
-                "Escanea o pega el código generado al registrar al usuario",
-                SwingConstants.CENTER);
-        subt.setFont(UITheme.FONT_BODY);
-        subt.setForeground(UITheme.TEXT_MUTED);
-        gbc.gridy = 2;
-        card.add(subt, gbc);
+        c.gridy++;
+        c.gridwidth = 1; c.weightx = 1;
+        card.add(txtQR, c);
+        c.gridx = 1; c.weightx = 0;
+        card.add(btnValidar, c);
 
-        // Campo + botón (misma fila)
-        gbc.gridwidth = 1;
-        gbc.gridy = 3;
-        gbc.gridx = 0; gbc.weightx = 1;
-        card.add(txtQR, gbc);
-
-        gbc.gridx = 1; gbc.weightx = 0;
-        card.add(btnValidar, gbc);
-
-        // Resultado
-        lblResultado.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 16));
-        lblResultado.setHorizontalAlignment(SwingConstants.CENTER);
+        c.gridx = 0; c.gridy++; c.gridwidth = 2;
+        lblResultado.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 14));
+        lblResultado.setForeground(UITheme.TEXT_MUTED);
         lblResultado.setOpaque(true);
-        lblResultado.setBackground(UITheme.BG_APP);
-        lblResultado.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
-        gbc.gridy = 4; gbc.gridx = 0; gbc.gridwidth = 2; gbc.fill = GridBagConstraints.HORIZONTAL;
-        card.add(lblResultado, gbc);
+        lblResultado.setBackground(new Color(247, 249, 252));
+        lblResultado.setBorder(BorderFactory.createEmptyBorder(16, 14, 16, 14));
+        card.add(lblResultado, c);
 
-        add(card);
-
-        // Enter también valida
+        outer.add(card);
+        add(outer, BorderLayout.CENTER);
         txtQR.addActionListener(e -> btnValidar.doClick());
     }
-
-    // ===== API Controlador (sin cambios) =====
     public String getQR() { return txtQR.getText().trim(); }
-
     public void mostrarExito(String mensaje) {
-        lblResultado.setForeground(Color.WHITE);
-        lblResultado.setBackground(UITheme.ACCENT);
-        lblResultado.setText("✔  " + mensaje);
-        lblIcono.setText("✅");
+        lblResultado.setForeground(new Color(17, 112, 82));
+        lblResultado.setBackground(new Color(226, 247, 239));
+        lblResultado.setText("ACCESO AUTORIZADO   ·   " + mensaje);
+        lblIcono.setText("✓");
     }
-
     public void mostrarError(String mensaje) {
-        lblResultado.setForeground(Color.WHITE);
-        lblResultado.setBackground(UITheme.DANGER);
-        lblResultado.setText("✘  " + mensaje);
-        lblIcono.setText("🚫");
+        lblResultado.setForeground(new Color(170, 48, 48));
+        lblResultado.setBackground(new Color(253, 235, 235));
+        lblResultado.setText("ACCESO DENEGADO   ·   " + mensaje);
+        lblIcono.setText("×");
     }
-
     public void limpiar() {
         txtQR.setText("");
-        lblResultado.setText(" ");
-        lblResultado.setBackground(UITheme.BG_APP);
-        lblIcono.setText("🔒");
+        lblResultado.setText("Esperando un código QR");
+        lblResultado.setForeground(UITheme.TEXT_MUTED);
+        lblResultado.setBackground(new Color(247, 249, 252));
+        lblIcono.setText("QR");
     }
-
     public void onValidar(Runnable accion) {
         btnValidar.addActionListener(e -> accion.run());
         txtQR.addActionListener(e -> accion.run());

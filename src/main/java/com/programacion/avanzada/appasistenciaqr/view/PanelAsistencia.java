@@ -5,82 +5,59 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
 public class PanelAsistencia extends JPanel {
-
     private final DefaultTableModel modelo;
     private final JTable tabla;
-    private final JButton btnRefrescar = UITheme.ghostButton("↻  Refrescar");
+    private final JButton btnRefrescar = UITheme.ghostButton("↻  Actualizar");
     private final JLabel lblTotal = new JLabel("0");
 
     public PanelAsistencia() {
-        setLayout(new BorderLayout(12, 12));
+        setLayout(new BorderLayout(14, 16));
         setBackground(UITheme.BG_APP);
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        setBorder(BorderFactory.createEmptyBorder(10, 4, 4, 4));
 
-        // Barra superior con tarjeta de total
-        JPanel topBar = new JPanel(new BorderLayout());
-        topBar.setOpaque(false);
-
-        JPanel tituloBox = new JPanel();
-        tituloBox.setOpaque(false);
-        tituloBox.setLayout(new BoxLayout(tituloBox, BoxLayout.Y_AXIS));
-        JLabel titulo = new JLabel("Registro de asistencia");
-        titulo.setFont(UITheme.FONT_SUBTITLE);
-        titulo.setForeground(UITheme.TEXT_PRIMARY);
-        tituloBox.add(titulo);
-
-        // Tarjeta KPI total
-        JPanel kpi = new JPanel(new BorderLayout());
-        kpi.setBackground(UITheme.PRIMARY);
-        kpi.setBorder(BorderFactory.createEmptyBorder(10, 18, 10, 18));
-        JLabel kpiLabel = new JLabel("TOTAL ACCESOS");
-        kpiLabel.setFont(UITheme.FONT_LABEL);
-        kpiLabel.setForeground(new Color(0xC7D2FE));
-        lblTotal.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 28));
-        lblTotal.setForeground(Color.WHITE);
-        kpi.add(kpiLabel, BorderLayout.NORTH);
-        kpi.add(lblTotal, BorderLayout.CENTER);
+        JPanel top = new JPanel(new BorderLayout(16, 0));
+        top.setOpaque(false);
+        top.add(UITheme.pageHeading("Registro de asistencia",
+                "Historial de accesos validados mediante código QR."), BorderLayout.WEST);
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         right.setOpaque(false);
+        JPanel kpi = new JPanel(new BorderLayout(14, 0));
+        kpi.setBackground(UITheme.PRIMARY);
+        kpi.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UITheme.PRIMARY, 1, true),
+                BorderFactory.createEmptyBorder(8, 16, 8, 16)));
+        JLabel kpiTitle = new JLabel("TOTAL DE ACCESOS");
+        kpiTitle.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 10));
+        kpiTitle.setForeground(new Color(205, 220, 244));
+        lblTotal.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 25));
+        lblTotal.setForeground(Color.WHITE);
+        kpi.add(kpiTitle, BorderLayout.NORTH);
+        kpi.add(lblTotal, BorderLayout.CENTER);
         right.add(kpi);
         right.add(btnRefrescar);
+        top.add(right, BorderLayout.EAST);
 
-        topBar.add(tituloBox, BorderLayout.WEST);
-        topBar.add(right, BorderLayout.EAST);
-
-        // Tabla
-        modelo = new DefaultTableModel(
-                new Object[]{"#", "Usuario", "Rol", "Tipo de acceso", "Fecha y hora"}, 0) {
+        modelo = new DefaultTableModel(new Object[]{"N.º", "Usuario", "Rol", "Tipo de acceso", "Fecha y hora"}, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
         tabla = new JTable(modelo);
         UITheme.styleTable(tabla);
-
-        tabla.getColumnModel().getColumn(0).setPreferredWidth(50);
-        tabla.getColumnModel().getColumn(1).setPreferredWidth(200);
+        tabla.getColumnModel().getColumn(0).setPreferredWidth(55);
+        tabla.getColumnModel().getColumn(1).setPreferredWidth(210);
         tabla.getColumnModel().getColumn(2).setPreferredWidth(130);
-        tabla.getColumnModel().getColumn(3).setPreferredWidth(180);
-        tabla.getColumnModel().getColumn(4).setPreferredWidth(200);
+        tabla.getColumnModel().getColumn(3).setPreferredWidth(170);
+        tabla.getColumnModel().getColumn(4).setPreferredWidth(210);
 
-        JScrollPane scroll = new JScrollPane(tabla);
-        scroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER_SOFT));
-        scroll.getViewport().setBackground(UITheme.BG_CARD);
-
-        add(topBar, BorderLayout.NORTH);
-        add(scroll, BorderLayout.CENTER);
+        JPanel tableCard = UITheme.card(new BorderLayout());
+        tableCard.add(UITheme.tableScroll(tabla), BorderLayout.CENTER);
+        add(top, BorderLayout.NORTH);
+        add(tableCard, BorderLayout.CENTER);
     }
-
-    // ===== API Controlador (sin cambios) =====
     public void limpiarTabla() { modelo.setRowCount(0); }
-
-    public void agregarFila(int indice, String usuario, String rol,
-                            String tipoAcceso, String fechaHora) {
+    public void agregarFila(int indice, String usuario, String rol, String tipoAcceso, String fechaHora) {
         modelo.addRow(new Object[]{indice, usuario, rol, tipoAcceso, fechaHora});
     }
-
     public void actualizarTotal(int total) { lblTotal.setText(String.valueOf(total)); }
-
-    public void onRefrescar(Runnable accion) {
-        btnRefrescar.addActionListener(e -> accion.run());
-    }
+    public void onRefrescar(Runnable accion) { btnRefrescar.addActionListener(e -> accion.run()); }
 }

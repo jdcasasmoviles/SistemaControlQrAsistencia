@@ -1,5 +1,6 @@
 package com.programacion.avanzada.appasistenciaqr.model;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -7,18 +8,29 @@ import java.util.List;
  * Núcleo del sistema. Compone las colecciones y coordina la lógica.
  * NO imprime: devuelve datos para que el Controlador/Vista decidan.
  *
- * Aplica SRP: solo gestión. DIP: recibe GeneradorQR y RepositorioUsuario.
+ * SRP: solo gestión.
+ * DIP: recibe RepositorioUsuario, GeneradorQR y (opcionalmente) RepositorioAcceso.
  */
 public class GestorAcceso {
 
     private final RepositorioUsuario repositorio;
     private final GeneradorQR generadorQR;
-    private final List<Acceso> accesos;
+    private final RepositorioAcceso repoAccesos;   // puede ser null
+    private final List<Acceso> accesosMemoria;     // respaldo si repoAccesos == null
 
+    // Constructor sin persistencia de accesos (para tests o arranque sin BD)
     public GestorAcceso(RepositorioUsuario repositorio, GeneradorQR generadorQR) {
+        this(repositorio, generadorQR, null);
+    }
+
+    // Constructor con persistencia SQLite
+    public GestorAcceso(RepositorioUsuario repositorio,
+                        GeneradorQR generadorQR,
+                        RepositorioAcceso repoAccesos) {
         this.repositorio = repositorio;
         this.generadorQR = generadorQR;
-        this.accesos = new ArrayList<>();
+        this.repoAccesos = repoAccesos;
+        this.accesosMemoria = new ArrayList<>();
     }
 
     /**
@@ -26,12 +38,29 @@ public class GestorAcceso {
      * Lanza IllegalArgumentException si el código ya existe.
      */
     public String registrarUsuario(Usuario usuario) {
+        // 1. Validar que el código no exista
         if (repositorio.existeCodigo(usuario.getCodigo())) {
             throw new IllegalArgumentException(
                     "Ya existe un usuario con el código: " + usuario.getCodigo());
         }
+        
+        // 2. Validar que el nombre no exista (Nueva regla)
+        if (repositorio.existeNombre(usuario.getNombre())) {
+            throw new IllegalArgumentException(
+                    "El usuario con nombre '" + usuario.getNombre() + "' ya tiene un código QR generado.");
+        }
+
+        // 3. Generar el QR
+        String qrGenerado = generadorQR.generarQR(usuario);
+        
+        // 4. Asignar el QR al modelo Usuario para que se guarde en BD
+        usuario.setCodigoQR(qrGenerado);
+
+        // 5. Guardar en el repositorio (SQLite)
         repositorio.guardar(usuario);
-        return generadorQR.generarQR(usuario);
+        
+        // 6. Retornar el QR para mostrarlo en la vista
+        return qrGenerado;
     }
 
     public List<Usuario> listarUsuarios() {
@@ -39,23 +68,25 @@ public class GestorAcceso {
     }
 
     public List<Acceso> listarAccesos() {
-        return new ArrayList<>(accesos);
+        return repoAccesos != null
+                ? repoAccesos.listarTodos()
+                : new ArrayList<>(accesosMemoria);
     }
 
     public int totalAccesos() {
-        return accesos.size();
+        return repoAccesos != null ? repoAccesos.total() : accesosMemoria.size();
     }
 
     /**
-     * Valida un QR. Si es válido, registra el acceso (RF3/RF4).
-     * El QR contiene el código del usuario embebido (formato "QR-CODIGO-...".
+     * Valida un QR. Si es válido, registra el acceso (RF3/RF4). REGLA DE
+     * NEGOCIO: Solo se permite un acceso por usuario al día.
      */
     public ResultadoValidacion validarAcceso(String qrLeido) {
         if (qrLeido == null || qrLeido.isBlank()) {
             return ResultadoValidacion.fallo("QR vacío o nulo.");
         }
 
-        // Buscar el usuario cuyo código esté contenido en el QR
+        // 1. Buscar al usuario
         Usuario encontrado = repositorio.listarTodos().stream()
                 .filter(u -> qrLeido.contains(u.getCodigo()))
                 .findFirst()
@@ -65,10 +96,40 @@ public class GestorAcceso {
             return ResultadoValidacion.fallo("Acceso denegado. Código QR no válido.");
         }
 
+        // 2. Aplicar regla de negocio: ¿Ya asistió hoy?
+        // Formateamos la fecha de hoy para que coincida con el formato de tu BD
+        String fechaHoyStr = java.time.LocalDate.now()
+                .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+        boolean yaAsistioHoy;
+
+        if (repoAccesos != null) {
+            // SQLite: Consulta directa y ultra rápida a la BD (No trae todo a memoria)
+            yaAsistioHoy = repoAccesos.existeAccesoEnFecha(encontrado.getCodigo(), fechaHoyStr);
+        } else {
+            // En memoria (Fallback): Verifica en la lista en RAM
+            java.time.LocalDate hoy = java.time.LocalDate.now();
+            yaAsistioHoy = accesosMemoria.stream()
+                    .anyMatch(a -> a.getUsuario().getCodigo().equals(encontrado.getCodigo())
+                    && a.getFecha().equals(hoy));
+        }
+
+        if (yaAsistioHoy) {
+            return ResultadoValidacion.fallo(
+                    "Acceso denegado. El usuario " + encontrado.getNombre()
+                    + " ya registró su asistencia el día de hoy.");
+        }
+
+        // 3. Registrar el nuevo acceso
         Acceso nuevo = new Acceso(encontrado, "Entrada Principal");
-        accesos.add(nuevo);
+
+        if (repoAccesos != null) {
+            repoAccesos.guardar(nuevo);
+        } else {
+            accesosMemoria.add(nuevo);
+        }
+
         return ResultadoValidacion.ok(nuevo);
     }
 
-    public GeneradorQR getGeneradorQR() { return generadorQR; }
 }

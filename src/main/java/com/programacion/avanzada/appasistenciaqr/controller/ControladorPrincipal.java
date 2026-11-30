@@ -4,6 +4,9 @@
  */
 package com.programacion.avanzada.appasistenciaqr.controller;
 import com.programacion.avanzada.appasistenciaqr.model.*;
+import com.programacion.avanzada.appasistenciaqr.model.persistencia.ConexionSQLite;
+import com.programacion.avanzada.appasistenciaqr.model.persistencia.RepositorioAccesoSQLite;
+import com.programacion.avanzada.appasistenciaqr.model.persistencia.RepositorioUsuarioSQLite;
 import com.programacion.avanzada.appasistenciaqr.view.*;
 import javax.swing.*;
 import java.util.List;
@@ -20,44 +23,34 @@ public class ControladorPrincipal {
     private final Sesion sesion;
     private VentanaPrincipal ventana;
     
-    /*
-    public ControladorPrincipal() {
-        // 1) Composición del MODELO (DIP: dependemos de interfaces)
-        RepositorioUsuario repositorio = new RepositorioUsuarioMemoria();
-        this.gestor = new GestorAcceso(repositorio, new GeneradorQRSimulado());
-
-        // 2) Crear la VISTA
-        this.ventana = new VentanaPrincipal();
-
-        // 3) Wiring: conectar callbacks
-        conectarEventos();
-
-        // 4) Estado inicial
-        refrescarTablaUsuarios();
-        refrescarTablaAsistencia();
-    }
-    */
-    
-    
 
     // Constructor que usa ControladorLogin
     public ControladorPrincipal(Sesion sesion) {
-        this.sesion = sesion;
-        
-         // 1) Composición del MODELO (DIP: dependemos de interfaces)
-        RepositorioUsuario repositorio = new RepositorioUsuarioMemoria();
-        this.gestor = new GestorAcceso(repositorio, new GeneradorQRSimulado());
-
+         this.sesion = sesion;
+ System.out.println("entre 9");
+        // 1) Composición del MODELO con persistencia SQLite
+        ConexionSQLite conexion = new ConexionSQLite();
+ System.out.println("entre 10");
+        RepositorioUsuario repoUsuarios = new RepositorioUsuarioSQLite(conexion);
+         System.out.println("entre 11");
+        RepositorioAcceso repoAccesos  = new RepositorioAccesoSQLite(conexion, repoUsuarios);
+         System.out.println("entre 12");
+        GeneradorQR generadorQR = new GeneradorQRSimulado();
+ System.out.println("entre 13");
+        this.gestor = new GestorAcceso(repoUsuarios, generadorQR, repoAccesos);
+ System.out.println("entre 14");
         // 2) Crear la VISTA
         this.ventana = new VentanaPrincipal();
-
-        // 3) Wiring: conectar callbacks
+ System.out.println("entre 15");
+        // 3) Wiring
         conectarEventos();
-
+ System.out.println("entre 16");
         // 4) Estado inicial
         refrescarTablaUsuarios();
+         System.out.println("entre 17");
         refrescarTablaAsistencia();
-         ventana.setVisible(true);
+         System.out.println("entre 18");
+        ventana.setVisible(true);
     }
 
 

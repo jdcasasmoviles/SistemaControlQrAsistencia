@@ -1,5 +1,6 @@
 package com.programacion.avanzada.appasistenciaqr.model;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -21,12 +22,21 @@ public class Acceso {
         this.fechaHora = LocalDateTime.now();
     }
 
+    public Acceso(Usuario usuario, String tipoAcceso, LocalDateTime fechaHora) {
+      this.usuario = usuario;
+        this.tipoAcceso = tipoAcceso;
+        this.fechaHora = fechaHora;
+    }
+    
+
     public Usuario getUsuario() { return usuario; }
     public LocalDateTime getFechaHora() { return fechaHora; }
     public String getTipoAcceso() { return tipoAcceso; }
 
     public String getFechaHoraFormateada() { return fechaHora.format(FMT); }
 
+     public LocalDate getFecha() { return fechaHora.toLocalDate(); }
+     
     @Override
     public String toString() {
         return usuario.getNombre() + " (" + usuario.getRol() + ")"

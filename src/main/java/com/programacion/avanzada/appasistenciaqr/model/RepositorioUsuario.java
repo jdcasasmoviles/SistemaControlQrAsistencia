@@ -12,4 +12,5 @@ public interface RepositorioUsuario {
     Optional<Usuario> buscarPorCodigo(String codigo);
     List<Usuario> listarTodos();
     boolean existeCodigo(String codigo);
+    boolean existeNombre(String nombre); 
 }

@@ -57,13 +57,9 @@ public class ControladorPrincipal {
         // 4) Estado inicial
         refrescarTablaUsuarios();
         refrescarTablaAsistencia();
+         ventana.setVisible(true);
     }
 
-    public void iniciar() {
-        ventana = new VentanaPrincipal();
-       
-        ventana.setVisible(true);
-    }
 
     public Sesion getSesion() {
         return sesion;

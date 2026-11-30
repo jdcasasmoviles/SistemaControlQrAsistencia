@@ -42,8 +42,8 @@ public class ControladorLogin {
 
         // Credenciales válidas: aquí el controlador decide a dónde ir.
         try {
-            new ControladorPrincipal(sesion).iniciar();
-            vista.cerrar();
+             vista.cerrar();
+            new ControladorPrincipal(sesion);
         } catch (Exception ex) {
             vista.mostrarError("No se pudo abrir el sistema: " + ex.getMessage());
             ex.printStackTrace();

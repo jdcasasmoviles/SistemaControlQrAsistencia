@@ -6,15 +6,16 @@ import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 
 public final class UITheme {
-    public static final Color PRIMARY = new Color(24, 56, 112);
-    public static final Color PRIMARY_LIGHT = new Color(48, 105, 190);
+    public static final Color PRIMARY = new Color(10, 39, 83);
+    public static final Color SIDEBAR = new Color(7, 35, 78);
+    public static final Color PRIMARY_LIGHT = new Color(15, 102, 245);
     public static final Color ACCENT = new Color(16, 160, 116);
     public static final Color DANGER = new Color(211, 75, 75);
     public static final Color WARNING = new Color(230, 160, 48);
-    public static final Color BG_APP = new Color(244, 247, 251);
+    public static final Color BG_APP = new Color(241, 246, 253);
     public static final Color BG_CARD = Color.WHITE;
-    public static final Color BORDER_SOFT = new Color(224, 231, 240);
-    public static final Color TEXT_PRIMARY = new Color(30, 41, 59);
+    public static final Color BORDER_SOFT = new Color(218, 229, 245);
+    public static final Color TEXT_PRIMARY = new Color(11, 31, 72);
     public static final Color TEXT_MUTED = new Color(111, 125, 145);
     public static final Color ROW_ALT = new Color(247, 249, 252);
     public static final String FONT_FAMILY = "Segoe UI";
@@ -67,7 +68,7 @@ public final class UITheme {
         f.setForeground(TEXT_PRIMARY);
         f.setBackground(Color.WHITE);
         f.setCaretColor(PRIMARY_LIGHT);
-        f.setPreferredSize(new Dimension(220, 40));
+        f.setPreferredSize(new Dimension(220, 42));
         f.setBorder(new CompoundBorder(new LineBorder(BORDER_SOFT, 1, true),
                 new EmptyBorder(8, 11, 8, 11)));
         return f;
@@ -76,7 +77,7 @@ public final class UITheme {
         JPanel p = new JPanel(layout);
         p.setBackground(BG_CARD);
         p.setBorder(new CompoundBorder(new LineBorder(BORDER_SOFT, 1, true),
-                new EmptyBorder(18, 18, 18, 18)));
+                new EmptyBorder(20, 20, 20, 20)));
         return p;
     }
     public static JLabel fieldLabel(String text) {
@@ -93,7 +94,7 @@ public final class UITheme {
     }
     public static void styleTable(JTable t) {
         t.setFont(FONT_BODY);
-        t.setRowHeight(38);
+        t.setRowHeight(43);
         t.setShowGrid(false);
         t.setIntercellSpacing(new Dimension(0, 0));
         t.setSelectionBackground(new Color(224, 238, 255));
@@ -105,9 +106,9 @@ public final class UITheme {
         t.setAutoCreateRowSorter(true);
         t.getTableHeader().setReorderingAllowed(false);
         t.getTableHeader().setFont(FONT_LABEL);
-        t.getTableHeader().setBackground(PRIMARY);
-        t.getTableHeader().setForeground(Color.WHITE);
-        t.getTableHeader().setPreferredSize(new Dimension(0, 42));
+        t.getTableHeader().setBackground(new Color(239, 245, 254));
+        t.getTableHeader().setForeground(PRIMARY);
+        t.getTableHeader().setPreferredSize(new Dimension(0, 44));
         t.getTableHeader().setBorder(BorderFactory.createEmptyBorder());
         t.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override public Component getTableCellRendererComponent(JTable table, Object value,

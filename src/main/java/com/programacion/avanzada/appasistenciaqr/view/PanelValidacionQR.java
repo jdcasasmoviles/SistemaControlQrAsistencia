@@ -5,16 +5,20 @@ import java.awt.*;
 
 public class PanelValidacionQR extends JPanel {
     private final JTextField txtQR = UITheme.textField();
-    private final JButton btnValidar = UITheme.primaryButton("Validar acceso  →");
+    private final JButton btnValidar = UITheme.primaryButton("Validar acceso");
     private final JLabel lblResultado = new JLabel("Esperando un código QR", SwingConstants.CENTER);
-    private final JLabel lblIcono = new JLabel("QR", SwingConstants.CENTER);
+    private final JLabel lblIcono = new JLabel(UIIcons.qr(39, UITheme.PRIMARY_LIGHT), SwingConstants.CENTER);
 
     public PanelValidacionQR() {
         setLayout(new BorderLayout(12, 16));
         setBackground(UITheme.BG_APP);
         setBorder(BorderFactory.createEmptyBorder(10, 4, 4, 4));
-        add(UITheme.pageHeading("Validación de acceso",
-                "Ingresa el código QR del usuario para comprobar su autorización."), BorderLayout.NORTH);
+        JPanel heading = UITheme.pageHeading("Validación de acceso",
+                "Ingresa el código QR del usuario para comprobar su autorización.");
+        heading.add(new JLabel(UIIcons.qr(23, UITheme.PRIMARY_LIGHT)), 0);
+        add(heading, BorderLayout.NORTH);
+        btnValidar.setIcon(UIIcons.check(16, Color.WHITE));
+        btnValidar.setIconTextGap(9);
 
         JPanel outer = new JPanel(new GridBagLayout());
         outer.setOpaque(false);
@@ -67,20 +71,20 @@ public class PanelValidacionQR extends JPanel {
         lblResultado.setForeground(new Color(17, 112, 82));
         lblResultado.setBackground(new Color(226, 247, 239));
         lblResultado.setText("ACCESO AUTORIZADO   ·   " + mensaje);
-        lblIcono.setText("✓");
+        lblIcono.setIcon(UIIcons.check(39, new Color(17, 145, 96)));
     }
     public void mostrarError(String mensaje) {
         lblResultado.setForeground(new Color(170, 48, 48));
         lblResultado.setBackground(new Color(253, 235, 235));
         lblResultado.setText("ACCESO DENEGADO   ·   " + mensaje);
-        lblIcono.setText("×");
+        lblIcono.setIcon(UIIcons.times(39, new Color(190, 58, 58)));
     }
     public void limpiar() {
         txtQR.setText("");
         lblResultado.setText("Esperando un código QR");
         lblResultado.setForeground(UITheme.TEXT_MUTED);
         lblResultado.setBackground(new Color(247, 249, 252));
-        lblIcono.setText("QR");
+        lblIcono.setIcon(UIIcons.qr(39, UITheme.PRIMARY_LIGHT));
     }
     public void onValidar(Runnable accion) {
         btnValidar.addActionListener(e -> accion.run());

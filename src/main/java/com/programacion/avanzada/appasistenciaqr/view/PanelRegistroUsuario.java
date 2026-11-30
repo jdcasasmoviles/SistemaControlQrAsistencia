@@ -17,7 +17,7 @@ public class PanelRegistroUsuario extends JPanel {
     private final JLabel lblCiclo = UITheme.fieldLabel("Ciclo académico");
     private final JLabel lblDepartamento = UITheme.fieldLabel("Departamento");
     private final JLabel lblArea = UITheme.fieldLabel("Área administrativa");
-    private final JButton btnRegistrar = UITheme.primaryButton("＋  Registrar y generar QR");
+    private final JButton btnRegistrar = UITheme.primaryButton("Registrar y generar QR");
     private final JTextArea txtResultado = new JTextArea(7, 25);
 
     public PanelRegistroUsuario() {
@@ -25,8 +25,12 @@ public class PanelRegistroUsuario extends JPanel {
         setBackground(UITheme.BG_APP);
         setBorder(BorderFactory.createEmptyBorder(10, 4, 4, 4));
 
-        add(UITheme.pageHeading("Registro de usuarios",
-                "Completa los datos para registrar a un integrante de la comunidad académica."), BorderLayout.NORTH);
+        JPanel heading = UITheme.pageHeading("Registro de usuarios",
+                "Completa los datos para registrar a un integrante de la comunidad académica.");
+        heading.add(new JLabel(UIIcons.userPlus(23, UITheme.PRIMARY_LIGHT)), 0);
+        add(heading, BorderLayout.NORTH);
+        btnRegistrar.setIcon(UIIcons.qr(17, Color.WHITE));
+        btnRegistrar.setIconTextGap(10);
 
         JPanel form = UITheme.card(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -35,10 +39,10 @@ public class PanelRegistroUsuario extends JPanel {
         c.fill = GridBagConstraints.HORIZONTAL;
         c.weightx = 1;
         int r = 0;
-        agregarCampo(form, c, r++, "Tipo de usuario", cmbTipo);
-        agregarCampo(form, c, r++, "Nombre completo", txtNombre);
-        agregarCampo(form, c, r++, "Código de identificación", txtCodigo);
-        agregarCampo(form, c, r++, "Correo electrónico", txtCorreo);
+        agregarCampo(form, c, r++, iconLabel("Tipo de usuario", UIIcons.userCircle(14, UITheme.PRIMARY_LIGHT)), cmbTipo);
+        agregarCampo(form, c, r++, iconLabel("Nombre completo", UIIcons.users(14, UITheme.PRIMARY_LIGHT)), txtNombre);
+        agregarCampo(form, c, r++, iconLabel("Código de identificación", UIIcons.idCard(14, UITheme.PRIMARY_LIGHT)), txtCodigo);
+        agregarCampo(form, c, r++, iconLabel("Correo electrónico", UIIcons.envelope(14, UITheme.PRIMARY_LIGHT)), txtCorreo);
         agregarCampo(form, c, r++, lblCarrera, txtCarrera);
         agregarCampo(form, c, r++, lblCiclo, txtCiclo);
         agregarCampo(form, c, r++, lblDepartamento, txtDepartamento);
@@ -50,7 +54,9 @@ public class PanelRegistroUsuario extends JPanel {
 
         JPanel result = UITheme.card(new BorderLayout(8, 12));
         JLabel resultTitle = UITheme.sectionTitle("Resultado del registro");
-        JLabel resultHint = new JLabel("El código QR generado se mostrará aquí.");
+        resultTitle.setIcon(UIIcons.qr(17, UITheme.PRIMARY_LIGHT));
+        resultTitle.setIconTextGap(9);
+        JLabel resultHint = new JLabel("El código QR generado se mostrará aquí.", UIIcons.info(14, UITheme.PRIMARY_LIGHT), SwingConstants.LEFT);
         resultHint.setFont(UITheme.FONT_BODY);
         resultHint.setForeground(UITheme.TEXT_MUTED);
         JPanel resultHead = new JPanel();
@@ -84,6 +90,12 @@ public class PanelRegistroUsuario extends JPanel {
         actualizarCamposSegunTipo();
     }
 
+    private JLabel iconLabel(String text, Icon icon) {
+        JLabel label = UITheme.fieldLabel(text);
+        label.setIcon(icon);
+        label.setIconTextGap(7);
+        return label;
+    }
     private void agregarCampo(JPanel p, GridBagConstraints c, int row, String label, JComponent field) {
         agregarCampo(p, c, row, UITheme.fieldLabel(label), field);
     }

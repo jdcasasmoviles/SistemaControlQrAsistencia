@@ -7,7 +7,7 @@ import java.awt.*;
 public class PanelAsistencia extends JPanel {
     private final DefaultTableModel modelo;
     private final JTable tabla;
-    private final JButton btnRefrescar = UITheme.ghostButton("↻  Actualizar");
+    private final JButton btnRefrescar = UITheme.ghostButton("Actualizar");
     private final JLabel lblTotal = new JLabel("0");
 
     public PanelAsistencia() {
@@ -17,8 +17,12 @@ public class PanelAsistencia extends JPanel {
 
         JPanel top = new JPanel(new BorderLayout(16, 0));
         top.setOpaque(false);
-        top.add(UITheme.pageHeading("Registro de asistencia",
-                "Historial de accesos validados mediante código QR."), BorderLayout.WEST);
+        JPanel heading = UITheme.pageHeading("Registro de asistencia",
+                "Historial de accesos validados mediante código QR.");
+        heading.add(new JLabel(UIIcons.calendar(23, UITheme.PRIMARY_LIGHT)), 0);
+        top.add(heading, BorderLayout.WEST);
+        btnRefrescar.setIcon(UIIcons.sync(15, UITheme.PRIMARY));
+        btnRefrescar.setIconTextGap(8);
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         right.setOpaque(false);
@@ -27,7 +31,8 @@ public class PanelAsistencia extends JPanel {
         kpi.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UITheme.PRIMARY, 1, true),
                 BorderFactory.createEmptyBorder(8, 16, 8, 16)));
-        JLabel kpiTitle = new JLabel("TOTAL DE ACCESOS");
+        JLabel kpiTitle = new JLabel("TOTAL DE ACCESOS", UIIcons.clipboard(13, new Color(205, 220, 244)), SwingConstants.LEFT);
+        kpiTitle.setIconTextGap(7);
         kpiTitle.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 10));
         kpiTitle.setForeground(new Color(205, 220, 244));
         lblTotal.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 25));

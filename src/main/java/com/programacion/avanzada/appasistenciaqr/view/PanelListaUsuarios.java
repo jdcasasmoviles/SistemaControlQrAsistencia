@@ -7,7 +7,7 @@ import java.awt.*;
 public class PanelListaUsuarios extends JPanel {
     private final DefaultTableModel modelo;
     private final JTable tabla;
-    private final JButton btnRefrescar = UITheme.ghostButton("↻  Actualizar lista");
+    private final JButton btnRefrescar = UITheme.ghostButton("Actualizar lista");
     private final JLabel lblContador = new JLabel("0 usuarios");
 
     public PanelListaUsuarios() {
@@ -17,8 +17,12 @@ public class PanelListaUsuarios extends JPanel {
 
         JPanel top = new JPanel(new BorderLayout(12, 0));
         top.setOpaque(false);
-        top.add(UITheme.pageHeading("Directorio de usuarios",
-                "Consulta los usuarios registrados en el sistema."), BorderLayout.WEST);
+        JPanel heading = UITheme.pageHeading("Directorio de usuarios",
+                "Consulta los usuarios registrados en el sistema.");
+        heading.add(new JLabel(UIIcons.users(23, UITheme.PRIMARY_LIGHT)), 0);
+        top.add(heading, BorderLayout.WEST);
+        btnRefrescar.setIcon(UIIcons.sync(15, UITheme.PRIMARY));
+        btnRefrescar.setIconTextGap(8);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         actions.setOpaque(false);
         lblContador.setFont(UITheme.FONT_LABEL);
